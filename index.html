@@ -1,9 +1,30 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>LBMA Gold Price - USD per kg</title>
+    <script>
+        async function loadGoldData() {
+            try {
+                const response = await fetch('https://prices.lbma.org.uk/json/gold_pm.json');
+                const data = await response.json();
+                const latest = data.g[0];
+                const dateStr = new Date(latest.d).toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'long', day: 'numeric'
+                });
+                const usdPerOz = latest.v[0];
+                const usdPerKg = (usdPerOz * 32.1507466).toFixed(2);
+
+                document.getElementById('fix-date').innerText = dateStr;
+                document.getElementById('usd-oz').innerText = usdPerOz.toFixed(2);
+                document.getElementById('usd-kg').innerText = usdPerKg;
+            } catch (error) {
+                console.error("Failed to load gold price data:", error);
+            }
+        }
+
+        window.onload = loadGoldData;
+    </script>
 </head>
 <body>
     <h1>Latest LBMA Gold Price (PM Fix)</h1>
@@ -17,9 +38,9 @@
         </thead>
         <tbody>
             <tr>
-                <td>August 02, 2025</td>
-                <td>2051.30</td>
-                <td>65950.83</td>
+                <td id="fix-date">Loading…</td>
+                <td id="usd-oz">Loading…</td>
+                <td id="usd-kg">Loading…</td>
             </tr>
         </tbody>
     </table>
